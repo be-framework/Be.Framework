@@ -13,9 +13,10 @@ use function implode;
 use function sprintf;
 
 /**
- * Thrown when an #[Input] parameter has no public property of the same name in the previous object
+ * Thrown when an #[Input] parameter has no initialized public property of the same name in the previous object
  *
  * Input flows by name. A name that nothing carries is a mistake in one of the two classes, not a null.
+ * A default value does not stand in for it: `string|null $note = null` would hide the same mistake.
  */
 final class MissingInputProperty extends InvalidArgumentException
 {
@@ -24,8 +25,8 @@ final class MissingInputProperty extends InvalidArgumentException
         $properties = array_keys(get_object_vars($current));
 
         return new self(sprintf(
-            '#[Input] parameter "%s" in %s::%s has no public property of the same name in %s, which has: %s. ' .
-            'Give the parameter the name of the property, or a default value if it may be absent.',
+            '#[Input] parameter "%s" in %s::%s gets no value: %s has no initialized public property of that name. ' .
+            'It has: %s. A value that may be missing is a property that is null.',
             $param->getName(),
             $param->getDeclaringClass()?->getName() ?? 'Unknown',
             $param->getDeclaringFunction()->getName(),

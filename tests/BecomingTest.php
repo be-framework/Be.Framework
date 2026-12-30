@@ -140,7 +140,7 @@ final class BecomingTest extends TestCase
     public function testInputThatThePreviousObjectDoesNotHaveIsAnError(): void
     {
         $this->expectException(MissingInputProperty::class);
-        $this->expectExceptionMessage('#[Input] parameter "descripton" in Be\Framework\BecomingTestMisspelledInput::__construct has no public property of the same name in Be\Framework\BecomingTestMisspelledInputSource, which has: description, note.');
+        $this->expectExceptionMessage('#[Input] parameter "descripton" in Be\Framework\BecomingTestMisspelledInput::__construct gets no value: Be\Framework\BecomingTestMisspelledInputSource has no initialized public property of that name. It has: description, note.');
 
         ($this->becoming)(new BecomingTestMisspelledInputSource('test', null));
     }
@@ -148,18 +148,17 @@ final class BecomingTest extends TestCase
     public function testNoPropertyAtAllIsTold(): void
     {
         $this->expectException(MissingInputProperty::class);
-        $this->expectExceptionMessage('which has: (none).');
+        $this->expectExceptionMessage('It has: (none).');
 
         ($this->becoming)(new BecomingTestNoPropertySource());
     }
 
-    public function testInputWithDefaultValueMayBeAbsent(): void
+    public function testADefaultValueDoesNotStandInForAMissingProperty(): void
     {
-        $result = ($this->becoming)(new BecomingTestAbsentInputSource(null));
+        $this->expectException(MissingInputProperty::class);
+        $this->expectExceptionMessage('#[Input] parameter "absent" in Be\Framework\BecomingTestAbsentInput::__construct');
 
-        $this->assertInstanceOf(BecomingTestAbsentInput::class, $result);
-        $this->assertSame('default', $result->absent);
-        $this->assertNull($result->given, 'A null that the object has is not absent');
+        ($this->becoming)(new BecomingTestAbsentInputSource(null));
     }
 
     public function testBothAttributesValidation(): void

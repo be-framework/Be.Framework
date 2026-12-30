@@ -61,10 +61,12 @@ final class BecomingArguments implements BecomingArgumentsInterface
             $paramName = $param->getName();
             $isInput = $this->isInputParameter($param);
             if ($isInput) {
+                if (! array_key_exists($paramName, $properties)) {
+                    throw MissingInputProperty::create($param, $current);
+                }
+
                 /** @var mixed $value */
-                $value = array_key_exists($paramName, $properties)
-                    ? $properties[$paramName]
-                    : $this->getDefaultValue($param, $current);
+                $value = $properties[$paramName];
                 /** @psalm-suppress MixedAssignment */
                 $args[$paramName] = $value;      // #[Input]
                 continue;
@@ -83,20 +85,6 @@ final class BecomingArguments implements BecomingArgumentsInterface
         }
 
         return $args;
-    }
-
-    /**
-     * A parameter with a default value declares that the previous object may not have it
-     *
-     * @throws MissingInputProperty When nothing gives the parameter a value.
-     */
-    private function getDefaultValue(ReflectionParameter $param, object $current): mixed
-    {
-        if (! $param->isDefaultValueAvailable()) {
-            throw MissingInputProperty::create($param, $current);
-        }
-
-        return $param->getDefaultValue();
     }
 
     /**

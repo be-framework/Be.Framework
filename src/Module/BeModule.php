@@ -12,7 +12,6 @@ use Be\Framework\SemanticLog\Been;
 use Be\Framework\SemanticLog\BeenProvider;
 use Be\Framework\SemanticLog\Logger;
 use Be\Framework\SemanticLog\LoggerInterface;
-use Be\Framework\SemanticVariable\ReachableRules;
 use Be\Framework\SemanticVariable\SemanticValidator;
 use Be\Framework\SemanticVariable\SemanticValidatorInterface;
 use Koriym\SemanticLogger\SemanticLogger;
@@ -31,7 +30,6 @@ final class BeModule extends AbstractModule
     #[Override]
     public function configure(): void
     {
-        (new ReachableRules())($this->namespace);
         $this->bind(BecomingArgumentsInterface::class)->to(BecomingArguments::class);
         $this->bind(BecomingInterface::class)->to(Becoming::class);
         $this->bind(SemanticLoggerInterface::class)->to(SemanticLogger::class)->in(Scope::SINGLETON);
