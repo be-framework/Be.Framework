@@ -22,9 +22,7 @@ use function get_object_vars;
 use function implode;
 use function in_array;
 use function is_array;
-use function str_replace;
 use function trigger_error;
-use function ucwords;
 
 use const E_USER_NOTICE;
 
@@ -306,7 +304,7 @@ final class SemanticValidator implements SemanticValidatorInterface
      */
     private function resolveSemanticClass(string $variableName): object|null
     {
-        $className = $this->convertToClassName($variableName);
+        $className = $this->validationMethodResolver->convertToClassName($variableName);
         $fullClassName = $this->classMap[$className] ?? "{$this->semanticNamespace}\\$className";
 
         if (! class_exists($fullClassName)) {
@@ -317,16 +315,6 @@ final class SemanticValidator implements SemanticValidatorInterface
 
         /** @psalm-suppress MixedMethodCall */
         return new $fullClassName();
-    }
-
-    /**
-     * Convert variable name to class name
-     * Examples: email -> Email, user_id -> UserId, zip_code -> ZipCode
-     */
-    private function convertToClassName(string $variableName): string
-    {
-        // Convert snake_case to PascalCase
-        return str_replace(' ', '', ucwords(str_replace('_', ' ', $variableName)));
     }
 
     /**

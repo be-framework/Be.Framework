@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Be\Framework;
 
 use Be\Framework\Exception\ConflictingParameterAttributes;
+use Be\Framework\Exception\MissingInputProperty;
 use Be\Framework\Exception\MissingParameterAttribute;
 use Be\Framework\Exception\SemanticVariableException;
 use Be\Framework\SemanticVariable\SemanticValidatorInterface;
@@ -61,7 +62,9 @@ final class BecomingArguments implements BecomingArgumentsInterface
             $isInput = $this->isInputParameter($param);
             if ($isInput) {
                 /** @var mixed $value */
-                $value = array_key_exists($paramName, $properties) ? $properties[$paramName] : null;
+                $value = array_key_exists($paramName, $properties)
+                    ? $properties[$paramName]
+                    : $this->getDefaultValue($param, $current);
                 /** @psalm-suppress MixedAssignment */
                 $args[$paramName] = $value;      // #[Input]
                 continue;
@@ -80,6 +83,20 @@ final class BecomingArguments implements BecomingArgumentsInterface
         }
 
         return $args;
+    }
+
+    /**
+     * A parameter with a default value declares that the previous object may not have it
+     *
+     * @throws MissingInputProperty When nothing gives the parameter a value.
+     */
+    private function getDefaultValue(ReflectionParameter $param, object $current): mixed
+    {
+        if (! $param->isDefaultValueAvailable()) {
+            throw MissingInputProperty::create($param, $current);
+        }
+
+        return $param->getDefaultValue();
     }
 
     /**

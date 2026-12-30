@@ -20,6 +20,8 @@ use function count;
 use function end;
 use function explode;
 use function in_array;
+use function str_replace;
+use function ucwords;
 
 /**
  * Resolves validation methods and their arguments from semantic classes.
@@ -33,6 +35,38 @@ final class SemanticValidationMethodResolver
     public function hasInjectAttribute(ReflectionParameter $parameter): bool
     {
         return ! empty($parameter->getAttributes(Inject::class));
+    }
+
+    /**
+     * Convert variable name to class name
+     * Examples: email -> Email, user_id -> UserId, zip_code -> ZipCode
+     */
+    public function convertToClassName(string $variableName): string
+    {
+        // Convert snake_case to PascalCase
+        return str_replace(' ', '', ucwords(str_replace('_', ' ', $variableName)));
+    }
+
+    /**
+     * Returns if a parameter that names the class leads to the method
+     *
+     * A rule of one value is given the value of that parameter, whatever it calls it. A rule that compares
+     * several values takes them by name, and one of them has to be the variable that the class names.
+     */
+    public function isReachable(ReflectionMethod $method, string $shortClassName): bool
+    {
+        $parameters = $this->getNonInjectParameters($method);
+        if (! $this->isValidateMethod($method) || count($parameters) < 2) {
+            return true;
+        }
+
+        foreach ($parameters as $parameter) {
+            if ($this->convertToClassName($parameter->getName()) === $shortClassName) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return ParameterAttributes */
