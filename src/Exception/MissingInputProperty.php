@@ -12,12 +12,7 @@ use function get_object_vars;
 use function implode;
 use function sprintf;
 
-/**
- * Thrown when an #[Input] parameter has no initialized public property of the same name in the previous object
- *
- * Input flows by name. A name that nothing carries is a mistake in one of the two classes, not a null.
- * A default value does not stand in for it: `string|null $note = null` would hide the same mistake.
- */
+/** Thrown even if the #[Input] parameter has a default value, which would hide the mistake */
 final class MissingInputProperty extends InvalidArgumentException
 {
     public static function create(ReflectionParameter $param, object $current): self
