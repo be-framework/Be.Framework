@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Be\Framework;
 
 use Be\Framework\Exception\ConflictingParameterAttributes;
+use Be\Framework\Exception\MissingInputProperty;
 use Be\Framework\Exception\MissingParameterAttribute;
 use Be\Framework\Exception\SemanticVariableException;
 use Be\Framework\SemanticVariable\SemanticValidatorInterface;
@@ -60,8 +61,12 @@ final class BecomingArguments implements BecomingArgumentsInterface
             $paramName = $param->getName();
             $isInput = $this->isInputParameter($param);
             if ($isInput) {
+                if (! array_key_exists($paramName, $properties)) {
+                    throw MissingInputProperty::create($param, $current);
+                }
+
                 /** @var mixed $value */
-                $value = array_key_exists($paramName, $properties) ? $properties[$paramName] : null;
+                $value = $properties[$paramName];
                 /** @psalm-suppress MixedAssignment */
                 $args[$paramName] = $value;      // #[Input]
                 continue;

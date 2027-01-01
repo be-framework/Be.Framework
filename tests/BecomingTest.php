@@ -9,6 +9,7 @@ use Be\Framework\Attribute\Validate;
 use Be\Framework\Exception\BeMatchException;
 use Be\Framework\Exception\ConflictingParameterAttributes;
 use Be\Framework\Exception\InputSemanticVariableException;
+use Be\Framework\Exception\MissingInputProperty;
 use Be\Framework\Exception\MissingParameterAttribute;
 use Be\Framework\Exception\RuntimeSemanticVariableException;
 use Be\Framework\Exception\SemanticVariableException;
@@ -134,6 +135,30 @@ final class BecomingTest extends TestCase
 
         $input = new BecomingTestMissingAttributeInput('test');
         ($this->becoming)($input);
+    }
+
+    public function testInputThatThePreviousObjectDoesNotHaveIsAnError(): void
+    {
+        $this->expectException(MissingInputProperty::class);
+        $this->expectExceptionMessage('#[Input] parameter "descripton" in Be\Framework\BecomingTestMisspelledInput::__construct gets no value: Be\Framework\BecomingTestMisspelledInputSource has no initialized public property of that name. It has: description, note.');
+
+        ($this->becoming)(new BecomingTestMisspelledInputSource('test', null));
+    }
+
+    public function testNoPropertyAtAllIsTold(): void
+    {
+        $this->expectException(MissingInputProperty::class);
+        $this->expectExceptionMessage('It has: (none).');
+
+        ($this->becoming)(new BecomingTestNoPropertySource());
+    }
+
+    public function testADefaultValueDoesNotStandInForAMissingProperty(): void
+    {
+        $this->expectException(MissingInputProperty::class);
+        $this->expectExceptionMessage('#[Input] parameter "absent" in Be\Framework\BecomingTestAbsentInput::__construct');
+
+        ($this->becoming)(new BecomingTestAbsentInputSource(null));
     }
 
     public function testBothAttributesValidation(): void
@@ -747,6 +772,54 @@ final class BecomingTestMissingAttribute
 {
     public function __construct(
         public readonly string $data,  // Missing #[Input] or #[Inject] attribute intentionally
+    ) {
+    }
+}
+
+// Missing input property fixtures
+#[Be(BecomingTestMisspelledInput::class)]
+final class BecomingTestMisspelledInputSource
+{
+    public function __construct(
+        public readonly string $description,
+        public readonly string|null $note,
+        protected readonly string $descripton = 'not public',
+    ) {
+    }
+}
+
+final class BecomingTestMisspelledInput
+{
+    public function __construct(
+        #[Input]
+        public readonly string|null $note,
+        #[Input]
+        public readonly string|null $descripton,  // Misspelled intentionally
+    ) {
+    }
+}
+
+#[Be(BecomingTestMisspelledInput::class)]
+final class BecomingTestNoPropertySource
+{
+}
+
+#[Be(BecomingTestAbsentInput::class)]
+final class BecomingTestAbsentInputSource
+{
+    public function __construct(
+        public readonly string|null $given,
+    ) {
+    }
+}
+
+final class BecomingTestAbsentInput
+{
+    public function __construct(
+        #[Input]
+        public readonly string|null $given = 'default',
+        #[Input]
+        public readonly string|null $absent = 'default',
     ) {
     }
 }
